@@ -11,6 +11,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+function getAuthErrorMessage(code) {
+  switch (code) {
+    case "auth/user-not-found":
+      return "Account not found.";
+    case "auth/wrong-password":
+      return "Incorrect password.";
+    case "auth/email-already-in-use":
+      return "Email already registered.";
+    case "auth/invalid-credential":
+      return "Invalid credentials.";
+    case "auth/invalid-email":
+      return "Invalid email format.";
+    case "auth/too-many-requests":
+      return "Too many attempts. Try again later.";
+    default:
+      return "Authentication failed. Please retry.";
+  }
+}
+
 function AuthCard() {
   const [isSignup, setIsSignup] = useState(false);
   const [email, setEmail] = useState("");
@@ -23,10 +42,10 @@ function AuthCard() {
     setError("");
 
     if (!email.trim() || !email.includes("@")) {
-      return setError("Valid email address dao");
+      return setError("Invalid email address.");
     }
     if (password.length < 6) {
-      return setError("Password kompokkhe 6 character-er hote hobe");
+      return setError("Minimum 6 characters required.");
     }
 
     setLoading(true);
@@ -39,17 +58,7 @@ function AuthCard() {
       setEmail("");
       setPassword("");
     } catch (err) {
-      if (err.code === "auth/user-not-found") {
-        setError("Ei email-e kono account nei. Age Sign Up koro.");
-      } else if (err.code === "auth/wrong-password") {
-        setError("Password bhul hoyeche. Abar try koro.");
-      } else if (err.code === "auth/email-already-in-use") {
-        setError("Ei email diye agei account khola hoyeche. Login koro.");
-      } else if (err.code === "auth/invalid-credential") {
-        setError("Email ba Password bhul hoyeche.");
-      } else {
-        setError(err.message.replace("Firebase: ", ""));
-      }
+      setError(getAuthErrorMessage(err.code));
     } finally {
       setLoading(false);
     }
@@ -151,7 +160,7 @@ function ExpenseTab({ expenses, setExpenses }) {
   function addExpense(e) {
     e.preventDefault();
     if (!title.trim() || Number(amount) <= 0) {
-      return setError("Title ar positive amount dao");
+      return setError("Enter a valid title and amount.");
     }
     setExpenses([...expenses, { id: Date.now(), title: title.trim(), amount: Number(amount) }]);
     setTitle("");
