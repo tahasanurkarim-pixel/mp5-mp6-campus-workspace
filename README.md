@@ -1,26 +1,26 @@
-# Personal Tracker
+# Week 14 – Personal Tracker SPA (React + Vite + Tailwind CSS + Firebase Auth)
 
-A clean, single-page React application built with **Vite**, **Tailwind CSS**, **shadcn/ui**, and **React Router** to track daily expenses in **TK**, view summary statistics, and use a quick counter.
+A React Single Page Application (SPA) built with **Vite**, **Tailwind CSS**, **React Router**, and **Firebase Authentication** for Week 14 Class 1–2 Challenge.
 
 ## Live Demo
+- **Live URL:** [https://week14-expense-log-auth.vercel.app](https://week14-expense-log-auth.vercel.app)
 
-🔗 **[View Live App on Vercel](https://week13-expense-log.vercel.app/)**
+## Features Implemented
+- **Combined Login & Sign Up Card:** Toggle between Sign Up (`createUserWithEmailAndPassword`) and Login (`signInWithEmailAndPassword`) on a single card.
+- **Protected Access & Session Handling:** Uses `onAuthStateChanged` inside `useEffect` to guard the tracker dashboard so unauthenticated users only see the auth card, while logged-in users see their `user.email`, a **Logout** (`signOut`) button, and the tracker tabs.
+- **Controlled Inputs & Form Validation:**
+  - Auth form validates email format and minimum 6-character password before submitting.
+  - Expense form validates non-empty title and positive amount (`> 0`) before adding an item.
+- **LocalStorage Persistence:** Saves and loads expense items from `localStorage` across page reloads.
+- **Multi-Tab SPA Views:** Switch between **Expenses**, **Summary**, and **Counter** views smoothly.
 
-## Features
-
-- **Expenses Tab (`/`)**: Add expenses (title and amount in TK) with form validation, calculate total spent, delete items, and persist data in `localStorage`.
-- **Summary Tab (`/summary`)**: View total item count, total spent (TK), average expense (TK), or clear all expenses.
-- **Counter Tab (`/counter`)**: Simple daily counter with `+1`, `-1`, and `Reset` controls.
-
-## Tech Stack & Concepts Used
-
-- **React + Vite**
-- **Tailwind CSS + shadcn/ui** (`Button`, `Input`, `Card`)
-- **React Hooks**: `useState`, `useEffect` (`localStorage` sync), and `useNavigate` / `useLocation` for tab navigation
+## Tech Stack
+- React + Vite
+- Tailwind CSS & shadcn/ui components
+- React Router DOM
+- Firebase Authentication
 
 ## Run Locally
-
-```bash
-npm install
-npm run dev
-```
+1. Install dependencies:
+   ```bash
+   npm install
