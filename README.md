@@ -1,16 +1,26 @@
-# React + Vite
+# Personal Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A clean, single-page React application built with **Vite**, **Tailwind CSS**, **shadcn/ui**, and **React Router** to track daily expenses in **TK**, view summary statistics, and use a quick counter.
 
-Currently, two official plugins are available:
+## Live Demo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+🔗 **[View Live App on Vercel](https://week13-expense-log.vercel.app/)**
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Expenses Tab (`/`)**: Add expenses (title and amount in TK) with form validation, calculate total spent, delete items, and persist data in `localStorage`.
+- **Summary Tab (`/summary`)**: View total item count, total spent (TK), average expense (TK), or clear all expenses.
+- **Counter Tab (`/counter`)**: Simple daily counter with `+1`, `-1`, and `Reset` controls.
 
-## Expanding the Oxlint configuration
+## Tech Stack & Concepts Used
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- **React + Vite**
+- **Tailwind CSS + shadcn/ui** (`Button`, `Input`, `Card`)
+- **React Hooks**: `useState`, `useEffect` (`localStorage` sync), and `useNavigate` / `useLocation` for tab navigation
+
+## Run Locally
+
+```bash
+npm install
+npm run dev
+```
