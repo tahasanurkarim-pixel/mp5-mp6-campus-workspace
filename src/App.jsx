@@ -39,7 +39,17 @@ function AuthCard() {
       setEmail("");
       setPassword("");
     } catch (err) {
-      setError(err.message.replace("Firebase: ", ""));
+      if (err.code === "auth/user-not-found") {
+        setError("Ei email-e kono account nei. Age Sign Up koro.");
+      } else if (err.code === "auth/wrong-password") {
+        setError("Password bhul hoyeche. Abar try koro.");
+      } else if (err.code === "auth/email-already-in-use") {
+        setError("Ei email diye agei account khola hoyeche. Login koro.");
+      } else if (err.code === "auth/invalid-credential") {
+        setError("Email ba Password bhul hoyeche.");
+      } else {
+        setError(err.message.replace("Firebase: ", ""));
+      }
     } finally {
       setLoading(false);
     }
