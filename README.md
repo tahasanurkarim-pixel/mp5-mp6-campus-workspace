@@ -2,14 +2,14 @@
 
 **Course:** Software Development I (CSE-2340), Department of Computer Science and Engineering, International Islamic University Chittagong (IIUC)  
 **Assessment:** Mini Project 5 & Mini Project 6 (Combined Single-Repository Submission)  
-**GitHub Repository:** https://github.com/tahasanurkarim-pixel/week14-expense-log-auth  
-**Live Deployment (Vercel):** https://week14-expense-log-auth.vercel.app
+**GitHub Repository:** https://github.com/tahasanurkarim-pixel/mp5-mp6-campus-workspace  
+**Live Deployment (Vercel):** https://mp5-mp6-campus-workspace.vercel.app
 
 ---
 
 ## Project Description
 
-**Campus Workspace** extends the earlier Week 14 React + Firebase Authentication repository (`week14-expense-log-auth`) into a complete campus-facing academic notes Single Page Application (SPA). Students authenticate strictly using verified institutional `@ac.bd` email accounts (such as `student@iiuc.ac.bd`) and manage personal study notes privately in Cloud Firestore.
+**Campus Workspace** extends the earlier Week 14 React + Firebase Authentication repository (now `mp5-mp6-campus-workspace`) into a complete campus-facing academic notes Single Page Application (SPA). Students authenticate strictly using verified institutional `@ac.bd` email accounts (such as `student@iiuc.ac.bd`) and manage personal study notes privately in Cloud Firestore.
 
 ---
 
@@ -63,8 +63,8 @@
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/tahasanurkarim-pixel/week14-expense-log-auth.git
-   cd week14-expense-log-auth
+   git clone https://github.com/tahasanurkarim-pixel/mp5-mp6-campus-workspace.git
+   cd mp5-mp6-campus-workspace
    ```
 
 2. **Install dependencies:**
@@ -106,7 +106,7 @@
    - Enable **Email/Password**.
    - Enable **Google** (configure project support email).
 2. **Authorized Domains** (Firebase Console -> Authentication -> Settings -> Authorized domains):
-   - Ensure `localhost` and `week14-expense-log-auth.vercel.app` are listed so Google Sign-In pop-ups work both locally and on Vercel.
+   - Ensure `localhost` and `mp5-mp6-campus-workspace.vercel.app` are listed so Google Sign-In pop-ups work both locally and on Vercel.
 3. **Cloud Firestore:**
    - Provision a Firestore database using the single collection `notes`.
 
@@ -153,7 +153,7 @@ service cloud.firestore {
 
 ## Vercel Deployment Steps
 
-1. Connect the GitHub repository `tahasanurkarim-pixel/week14-expense-log-auth` to Vercel (Framework Preset: **Vite**).
+1. Connect the GitHub repository `tahasanurkarim-pixel/mp5-mp6-campus-workspace` to Vercel (Framework Preset: **Vite**).
 2. Add all six `VITE_FIREBASE_*` environment variables under **Project Settings -> Environment Variables** for Production, Preview, and Development.
 3. Ensure `vercel.json` is present at the repository root so direct refreshes on `/login`, `/register`, `/dashboard`, `/notes`, or unknown routes rewrite cleanly to `/index.html`:
    ```json

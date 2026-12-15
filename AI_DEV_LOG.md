@@ -1,7 +1,10 @@
 # AI-Assisted Development Log — Campus Workspace (CSE-2340 MP5 & MP6)
 
+- **GitHub Repository:** https://github.com/tahasanurkarim-pixel/mp5-mp6-campus-workspace
+- **Live Deployment (Vercel):** https://mp5-mp6-campus-workspace.vercel.app
+
 ## 1. Task Understanding
-The goal of Mini Projects 5 and 6 is to extend the existing Week 14 React + Firebase Authentication repository (`week14-expense-log-auth`) into **Campus Workspace**, an institutional React Single Page Application where IIUC students authenticate exclusively with verified `@ac.bd` email addresses and manage personal study notes in Cloud Firestore.
+The goal of Mini Projects 5 and 6 is to extend the existing Week 14 React + Firebase Authentication repository (renamed to `mp5-mp6-campus-workspace`) into **Campus Workspace**, an institutional React Single Page Application where IIUC students authenticate exclusively with verified `@ac.bd` email addresses and manage personal study notes in Cloud Firestore.
 
 Key constraints identified upfront:
 - Extend the single repository cleanly across two Git milestones (MP5 SPA + UI first, then MP6 Firebase Auth, Firestore CRUD, and Security Rules).
@@ -14,7 +17,7 @@ Key constraints identified upfront:
 
 ## 2. AI Assistance Used
 AI coding assistance was used throughout planning, refactoring, component scaffolding, security rule validation, and verification:
-- **Architecture & Refactoring:** Planned the modular folder structure (`components/layout`, `components/common`, `components/dashboard`, `components/notes`, `context`, `lib`, `pages`) directly inside `week14-expense-log-auth`.
+- **Architecture & Refactoring:** Planned the modular folder structure (`components/layout`, `components/common`, `components/dashboard`, `components/notes`, `context`, `lib`, `pages`) directly inside `mp5-mp6-campus-workspace`.
 - **ShadCN/ui Integration:** Added `Textarea`, `Dialog`, `Alert`, and `Badge` alongside existing `Button`, `Card`, and `Input` components matching the repository's `base-nova` Tailwind v4 setup.
 - **Firebase Auth & Firestore Integration:** Implemented persistent `onAuthStateChanged` session tracking, `@ac.bd` regex validation, email verification + resend flow, Google Sign-In domain enforcement, and user-scoped Firestore CRUD in `notesService.js`.
 - **Security Rules & Deployment Verification:** Validated `firestore.rules` ownership and schema constraints, configured Vercel environment variables, and verified live routes and production builds.
@@ -32,13 +35,13 @@ AI coding assistance was used throughout planning, refactoring, component scaffo
 ## 4. Testing Performed
 - **Static Linting & Production Builds:** Ran `npm run lint` (`oxlint`) and `npm run build` (`vite build`) at both Milestone 1 (MP5) and Milestone 2 (MP6) with zero errors.
 - **Domain Validation Checks:** Verified `isInstitutionalEmail()` accepts `student@iiuc.ac.bd`, `c231001@ugrad.iiuc.ac.bd`, and `admin@ac.bd`, while rejecting `student@gmail.com`, `user@iiuc.edu`, and malformed addresses.
-- **Routing & Live Deployment Verification:** Verified live Vercel deployment across `/`, `/login`, `/register`, `/dashboard`, `/notes`, and an invalid route `/random-404` on both client-side navigation and direct HTTP refreshes, confirming unauthenticated visits to `/dashboard` and `/notes` redirect to `/login`.
+- **Routing & Live Deployment Verification:** Verified live Vercel deployment (`https://mp5-mp6-campus-workspace.vercel.app`) across `/`, `/login`, `/register`, `/dashboard`, `/notes`, and an invalid route `/random-404` on both client-side navigation and direct HTTP refreshes, confirming unauthenticated visits to `/dashboard` and `/notes` redirect to `/login`.
 - **Security & Submission Packaging Audit:** Verified with `git status` that `.env` and `*.zip` are ignored by Git, and inspected the local submission archive contents to ensure `node_modules/`, `dist/`, and `.git/` are excluded.
 
 ---
 
 ## 5. One Real Error Investigated & Fixed
-**Issue:** While upgrading the existing `week14-expense-log-auth` repository and running `npm run build` under Vite 8.4.0, two real compatibility issues surfaced:
+**Issue:** While upgrading the existing `mp5-mp6-campus-workspace` repository and running `npm run build` under Vite 8.4.0, two real compatibility issues surfaced:
 1. Vite 8 emitted a native config-loader warning on `vite.config.js` because the legacy configuration used CommonJS `__dirname` inside an ESM (`"type": "module"`) project (`__dirname` in `path.resolve(__dirname, "./src")`).
 2. Inspecting the ShadCN components installed by `shadcn@4` (`style: "base-nova"`) showed that `Button` and `Dialog` wrap `@base-ui/react` primitives rather than Radix UI primitives—meaning Radix's `asChild` prop is unsupported and would cause invalid DOM attributes or nested interactive elements if passed to `<Button asChild><Link ... /></Button>`.
 
