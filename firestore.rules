@@ -1,0 +1,137 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: notes
+// Document ID: {noteId} (auto-generated Firestore document ID)
+// Fields:
+//   - title: string (required, 1..200 chars) - Short title of the personal note
+//   - content: string (required, 0..20000 chars) - Body text of the personal note
+//   - userId: string (required, immutable, 1..128 chars, must equal request.auth.uid) - Owner's Firebase Auth UID
+//   - createdAt: timestamp (required, immutable, serverTimestamp() on create) - Creation timestamp
+//
+// Access Control:
+//   - Only authenticated users with a verified institutional email ending in
+//     @ac.bd or *.ac.bd (e.g., student@iiuc.ac.bd) may access the database.
+//   - Each user can only read, create, update, and delete their own notes.
+//   - All other collections, subcollections, and paths are denied by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the user is authenticated with a verified institutional @ac.bd / *.ac.bd email
+    function isVerifiedInstitutionalUser() {
+      return isAuthenticated()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true
+        && ('email' in request.auth.token)
+        && request.auth.token.email is string
+        && request.auth.token.email.matches('(?i)^[^\\s@]+@([a-z0-9-]+\\.)*ac\\.bd$');
+    }
+
+    // Check if user owns the resource (for user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user is owner based on document's userId field
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Verify userId matches authenticated caller on create
+    function uidUnchanged() {
+      return ('userId' in request.resource.data)
+        && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Ensure userId field is not modified on update
+    function uidNotModified() {
+      return ('userId' in request.resource.data)
+        && request.resource.data.userId == resource.data.userId;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate that a timestamp is recent (within the last 5 minutes and not in the future)
+    function isRecent(time) {
+      return time is timestamp
+        && time > request.time - duration.value(5, 'm')
+        && time <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidNote(data) {
+      return hasOnlyAllowedFields(['title', 'content', 'userId', 'createdAt'])
+        && hasRequiredFields(['title', 'content', 'userId', 'createdAt'])
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 200
+        && data.content is string
+        && data.content.size() <= 20000
+        && data.userId is string
+        && data.userId.size() > 0
+        && data.userId.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /notes/{noteId} {
+      // Only the verified institutional owner may read or delete their own notes
+      allow read, delete: if isVerifiedInstitutionalUser()
+        && isDocOwner();
+
+      // Only a verified institutional user may create a valid note owned by themselves
+      allow create: if isVerifiedInstitutionalUser()
+        && isValidNote(request.resource.data)
+        && uidUnchanged()
+        && isRecent(request.resource.data.createdAt);
+
+      // Only the verified institutional owner may update title/content while keeping schema valid and userId/createdAt immutable
+      allow update: if isVerifiedInstitutionalUser()
+        && isDocOwner()
+        && isValidNote(request.resource.data)
+        && uidNotModified()
+        && areImmutableFieldsUnchanged(['userId', 'createdAt']);
+    }
+
+    // Default deny all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

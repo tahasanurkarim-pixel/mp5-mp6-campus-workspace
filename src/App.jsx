@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -10,41 +9,7 @@ import { DashboardPage } from "@/pages/DashboardPage";
 import { NotesPage } from "@/pages/NotesPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
-const INITIAL_SAMPLE_NOTES = [
-  {
-    id: "sample-1",
-    title: "CSE-2340 Lab Checklist",
-    content:
-      "Verify React Router navigation, reusable ShadCN/ui components, and responsive layout across mobile and desktop viewports.",
-    createdAt: new Date(),
-  },
-];
-
 export default function App() {
-  const [notes, setNotes] = useState(INITIAL_SAMPLE_NOTES);
-
-  async function handleCreateNote({ title, content }) {
-    const newNote = {
-      id: `note-${Date.now()}`,
-      title,
-      content,
-      createdAt: new Date(),
-    };
-    setNotes((prev) => [newNote, ...prev]);
-  }
-
-  async function handleUpdateNote(noteId, { title, content }) {
-    setNotes((prev) =>
-      prev.map((note) =>
-        note.id === noteId ? { ...note, title, content } : note
-      )
-    );
-  }
-
-  async function handleDeleteNote(noteId) {
-    setNotes((prev) => prev.filter((note) => note.id !== noteId));
-  }
-
   return (
     <AuthProvider>
       <BrowserRouter>
@@ -57,7 +22,7 @@ export default function App() {
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <DashboardPage notes={notes} />
+                  <DashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -65,12 +30,7 @@ export default function App() {
               path="/notes"
               element={
                 <ProtectedRoute>
-                  <NotesPage
-                    notes={notes}
-                    onCreateNote={handleCreateNote}
-                    onUpdateNote={handleUpdateNote}
-                    onDeleteNote={handleDeleteNote}
-                  />
+                  <NotesPage />
                 </ProtectedRoute>
               }
             />

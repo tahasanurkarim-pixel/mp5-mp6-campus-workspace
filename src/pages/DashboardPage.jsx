@@ -1,6 +1,15 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Clock, FileText, ShieldCheck } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Clock,
+  FileText,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { subscribeToUserNotes } from "@/lib/notesService";
 import { PageHeading } from "@/components/common/PageHeading";
 import { SummaryCard } from "@/components/dashboard/SummaryCard";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,11 +20,40 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { cn, formatNoteDate } from "@/lib/utils";
 
-export function DashboardPage({ notes = [] }) {
+export function DashboardPage() {
   const { user } = useAuth();
+  const [notes, setNotes] = useState([]);
+  const [loadedUid, setLoadedUid] = useState(null);
+  const [error, setError] = useState("");
+  const loading = Boolean(user?.uid) && loadedUid !== user.uid;
+
+  useEffect(() => {
+    if (!user?.uid) return undefined;
+
+    const unsubscribe = subscribeToUserNotes(
+      user.uid,
+      (userNotes) => {
+        setNotes(userNotes);
+        setError("");
+        setLoadedUid(user.uid);
+      },
+      (err) => {
+        setError(
+          err?.code === "permission-denied"
+            ? "Firestore access denied. Please ensure Firestore Security Rules are deployed and your @ac.bd email is verified."
+            : err?.message || "Failed to load workspace overview."
+        );
+        setLoadedUid(user.uid);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user?.uid]);
+
   const latestNote = notes[0] || null;
   const recentNotes = notes.slice(0, 3);
 
@@ -24,7 +62,7 @@ export function DashboardPage({ notes = [] }) {
       <PageHeading
         badge="Private Workspace"
         title="Welcome back"
-        subtitle={`Signed in as ${user?.email}. Review your personal study notes summary and jump straight into editing.`}
+        subtitle={`Signed in as ${user?.email}. Review your personal cloud notes summary and jump straight into editing.`}
         action={
           <Link
             to="/notes"
@@ -39,24 +77,40 @@ export function DashboardPage({ notes = [] }) {
         }
       />
 
+      {error ? (
+        <Alert variant="destructive" className="border-red-200 bg-red-50/70">
+          <AlertCircle className="size-4" />
+          <AlertTitle>Unable to sync notes</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : null}
+
       <section
         aria-label="Workspace Summary"
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         <SummaryCard
           title="Total Personal Notes"
-          value={notes.length}
+          value={loading ? "—" : notes.length}
           description={
-            notes.length === 1
-              ? "1 saved note in your private workspace"
-              : `${notes.length} saved notes in your private workspace`
+            loading
+              ? "Syncing from Firestore..."
+              : notes.length === 1
+                ? "1 saved note in your private collection"
+                : `${notes.length} saved notes in your private collection`
           }
           icon={FileText}
         />
 
         <SummaryCard
           title="Latest Note Activity"
-          value={latestNote ? formatNoteDate(latestNote.createdAt) : "No activity"}
+          value={
+            loading
+              ? "—"
+              : latestNote
+                ? formatNoteDate(latestNote.createdAt)
+                : "No activity"
+          }
           description={
             latestNote
               ? `Most recent: ${latestNote.title}`
@@ -80,7 +134,7 @@ export function DashboardPage({ notes = [] }) {
               Recent Notes
             </CardTitle>
             <CardDescription>
-              Quick preview of your most recently added personal notes.
+              Quick preview of your most recently added cloud notes.
             </CardDescription>
           </div>
           <Link
@@ -96,7 +150,12 @@ export function DashboardPage({ notes = [] }) {
         </CardHeader>
 
         <CardContent className="pt-4">
-          {recentNotes.length === 0 ? (
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              Loading your notes...
+            </div>
+          ) : recentNotes.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-slate-50/70 px-6 py-10 text-center">
               <p className="text-sm font-medium text-slate-800">
                 Your workspace has no notes yet.

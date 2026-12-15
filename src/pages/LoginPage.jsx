@@ -116,7 +116,11 @@ export function LoginPage() {
     setInfo("");
     setResending(true);
     try {
-      await resendVerificationEmail(email.trim(), password);
+      const result = await resendVerificationEmail(email.trim(), password);
+      if (result?.alreadyVerified) {
+        navigate(fromPath, { replace: true });
+        return;
+      }
       setInfo(
         "A new verification email has been sent. Please check your institutional inbox and spam folder, then sign in again."
       );
